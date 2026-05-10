@@ -3,6 +3,7 @@ import sys
 import subprocess
 import threading
 import time
+import logging
 import uvicorn
 from database import init_db
 from app import app
@@ -12,17 +13,27 @@ PORT = 18000
 
 def start_server():
     init_db()
-    uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning")
+    config = uvicorn.Config(app, host="127.0.0.1", port=PORT, log_level="warning")
+    server = uvicorn.Server(config)
+    server.run()
 
 
 def main():
     t = threading.Thread(target=start_server, daemon=True)
     t.start()
-    time.sleep(1)
+
+    # 等待服务器就绪
+    import urllib.request
+    for i in range(20):
+        time.sleep(0.5)
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{PORT}/tasks")
+            break
+        except Exception:
+            pass
 
     url = f"http://127.0.0.1:{PORT}"
 
-    # 找 Edge 路径（Win10/11 自带）
     edge_paths = [
         "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
         "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",

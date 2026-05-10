@@ -1,10 +1,22 @@
 # -*- mode: python ; coding: utf-8 -*-
+from PyInstaller.utils.hooks import collect_submodules
+
 a = Analysis(
     ['desktop.py'],
     pathex=[],
     binaries=[],
     datas=[('static', 'static')],
-    hiddenimports=['uvicorn.logging', 'uvicorn.loops', 'uvicorn.loops.auto', 'uvicorn.protocols', 'uvicorn.protocols.http', 'uvicorn.protocols.http.auto', 'uvicorn.lifespan', 'uvicorn.lifespan.on', 'fastapi', 'pydantic', 'database', 'rewards', 'app'],
+    hiddenimports=[
+        'uvicorn.logging', 'uvicorn.loops', 'uvicorn.loops.auto',
+        'uvicorn.protocols', 'uvicorn.protocols.http', 'uvicorn.protocols.http.auto',
+        'uvicorn.protocols.http.h11_impl', 'uvicorn.protocols.websocket',
+        'uvicorn.protocols.websocket.auto', 'uvicorn.lifespan', 'uvicorn.lifespan.on',
+        'uvicorn.lifespan.off',
+        'fastapi', 'pydantic', 'database', 'rewards', 'app',
+        'anyio', 'sniffio', 'h11',
+        'starlette', 'starlette.routing',
+        'python_multipart',
+    ] + collect_submodules('uvicorn'),
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
