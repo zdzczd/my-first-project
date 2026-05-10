@@ -3,125 +3,178 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>待办事项</title>
+<title>我的待办</title>
 <style>
 :root {
-  --bg: #f5f5f5; --card: #fff; --text: #333; --sub: #999;
-  --border: #e0e0e0; --accent: #4a90d9; --hover: #f0f7ff;
-  --green: #4caf50; --red: #e74c3c; --orange: #e67e22; --yellow: #f1c40f;
-  --priority-high: #e74c3c; --priority-med: #e67e22; --priority-low: #27ae60;
-  --shadow: 0 1px 3px rgba(0,0,0,0.08);
+  --bg: #f0f2f5; --card: #fff; --text: #1a1a2e; --sub: #8e8e93;
+  --border: #e5e5ea; --accent: #5856d6; --accent2: #34c759;
+  --shadow: 0 2px 12px rgba(0,0,0,0.06);
+  --radius: 14px;
 }
-.dark { --bg: #1a1a2e; --card: #16213e; --text: #e0e0e0; --sub: #888;
-  --border: #2a2a4a; --accent: #5c9ce6; --hover: #1a2744; --shadow: 0 1px 3px rgba(0,0,0,0.3); }
+.dark {
+  --bg: #0d0d1a; --card: #1c1c2e; --text: #e5e5ea; --sub: #636379;
+  --border: #2c2c3e; --accent: #7b79ff; --accent2: #30d158;
+  --shadow: 0 2px 12px rgba(0,0,0,0.25);
+}
 * { margin:0; padding:0; box-sizing:border-box; }
-body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background:var(--bg); color:var(--text); transition:background .3s,color .3s; }
-.container { max-width:520px; margin:0 auto; padding:16px; }
-header { display:flex; align-items:center; justify-content:space-between; padding:12px 0; }
-header h1 { font-size:24px; }
-header button { background:none; border:none; font-size:20px; cursor:pointer; padding:4px 8px; border-radius:6px; }
-header button:hover { background:var(--hover); }
-.search-bar { position:relative; margin-bottom:12px; }
-.search-bar input { width:100%; padding:10px 14px 10px 36px; border:1px solid var(--border); border-radius:10px; font-size:14px; background:var(--card); color:var(--text); outline:none; }
-.search-bar input:focus { border-color:var(--accent); }
-.search-bar .icon { position:absolute; left:10px; top:10px; color:var(--sub); font-size:14px; }
-.add-form { background:var(--card); border-radius:12px; padding:14px; margin-bottom:12px; box-shadow:var(--shadow); }
-.add-form .main-row { display:flex; gap:8px; }
-.add-form .main-row input { flex:1; padding:10px 14px; border:1px solid var(--border); border-radius:8px; font-size:15px; background:var(--bg); color:var(--text); outline:none; }
-.add-form .main-row input:focus { border-color:var(--accent); }
-.add-form .main-row button { padding:10px 18px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:15px; cursor:pointer; white-space:nowrap; }
-.add-form .main-row button:hover { opacity:.9; }
-.add-form .extra-row { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; align-items:center; }
-.add-form .extra-row select, .add-form .extra-row input { padding:6px 8px; border:1px solid var(--border); border-radius:6px; font-size:12px; background:var(--bg); color:var(--text); }
-.add-form .extra-row select { cursor:pointer; }
-.add-form .extra-row input[type=datetime-local] { color:var(--sub); }
-.tabs { display:flex; gap:6px; margin-bottom:12px; }
-.tabs button { flex:1; padding:8px; border:1px solid var(--border); border-radius:8px; background:var(--card); color:var(--text); cursor:pointer; font-size:13px; transition:all .2s; }
-.tabs button.active { background:var(--accent); color:#fff; border-color:var(--accent); }
-.cat-filters { display:flex; gap:4px; margin-bottom:10px; flex-wrap:wrap; }
-.cat-filters button { padding:3px 10px; border:1px solid var(--border); border-radius:12px; background:var(--card); color:var(--sub); cursor:pointer; font-size:11px; }
-.cat-filters button.active { background:var(--accent); color:#fff; border-color:var(--accent); }
-.stats-bar { display:flex; gap:12px; align-items:center; padding:8px 12px; background:var(--card); border-radius:10px; margin-bottom:14px; font-size:12px; color:var(--sub); box-shadow:var(--shadow); flex-wrap:wrap; }
-.stats-bar .stat { display:flex; align-items:center; gap:3px; }
-.stats-bar .progress { flex:1; min-width:80px; height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
-.stats-bar .progress div { height:100%; background:var(--accent); border-radius:3px; transition:width .5s; }
-.task-list { list-style:none; }
-.task-item { display:flex; align-items:center; gap:10px; padding:12px; background:var(--card); border-radius:10px; margin-bottom:6px; box-shadow:var(--shadow); transition:all .2s; animation: slideIn .3s ease; position:relative; }
-.task-item:hover { box-shadow:0 2px 8px rgba(0,0,0,0.12); }
-.task-item.removing { animation: slideOut .25s ease forwards; }
-.task-item .check { width:22px; height:22px; border:2px solid #ccc; border-radius:50%; cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:12px; color:transparent; transition:all .2s; }
-.task-item .check.done { background:var(--green); border-color:var(--green); color:#fff; animation: bounce .4s ease; }
-.task-item .priority-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
-.p-high { background:var(--priority-high); }
-.p-medium { background:var(--priority-med); }
-.p-low { background:var(--priority-low); }
-.task-item .content { flex:1; min-width:0; }
-.task-item .title-row { display:flex; align-items:center; gap:6px; }
-.task-item .title-text { font-size:14px; }
-.task-item .title-text.done { text-decoration:line-through; color:var(--sub); }
-.task-item .meta { display:flex; gap:8px; margin-top:4px; font-size:11px; color:var(--sub); align-items:center; flex-wrap:wrap; }
-.task-item .tag { background:#e8f0fe; color:#4a90d9; padding:1px 8px; border-radius:10px; font-size:10px; }
-.task-item .due { color:var(--orange); }
-.task-item .due.overdue { color:var(--red); font-weight:600; }
-.task-item .actions { display:flex; gap:2px; opacity:0; transition:opacity .2s; }
-.task-item:hover .actions { opacity:1; }
-.task-item .actions button { width:26px; height:26px; border:none; background:none; cursor:pointer; font-size:14px; border-radius:4px; display:flex; align-items:center; justify-content:center; color:var(--sub); }
-.task-item .actions button:hover { color:var(--red); background:var(--hover); }
-.empty-state { text-align:center; padding:48px 20px; color:var(--sub); }
-.empty-state .icon { font-size:48px; margin-bottom:12px; }
-.export-row { display:flex; gap:8px; justify-content:center; margin-top:16px; }
-.export-row button { padding:6px 14px; border:1px solid var(--border); border-radius:6px; background:var(--card); color:var(--sub); cursor:pointer; font-size:12px; }
-.export-row button:hover { background:var(--hover); color:var(--text); }
-@keyframes slideIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
-@keyframes slideOut { to { opacity:0; transform:translateX(60px); } }
-@keyframes bounce { 0% { transform:scale(1); } 50% { transform:scale(1.3); } 100% { transform:scale(1); } }
-.confetti { position:fixed; pointer-events:none; z-index:999; animation:confettiFall .8s ease-out forwards; }
-@keyframes confettiFall { 0% { opacity:1; transform:translateY(0) rotate(0); } 100% { opacity:0; transform:translateY(80px) rotate(360deg); } }
-.achievement-popup { position:fixed; top:20px; left:50%; transform:translateX(-50%); background:var(--card); border:2px solid var(--yellow); border-radius:12px; padding:16px 24px; z-index:1000; box-shadow:0 4px 20px rgba(0,0,0,0.2); animation:popIn .5s ease; text-align:center; }
-@keyframes popIn { 0% { transform:translateX(-50%) scale(0); } 70% { transform:translateX(-50%) scale(1.1); } 100% { transform:translateX(-50%) scale(1); } }
+body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background:var(--bg); color:var(--text); transition:.3s; min-height:100vh; }
+.container { max-width:520px; margin:0 auto; padding:20px 16px; }
+
+/* 顶栏 */
+.header { text-align:center; padding:20px 0 8px; }
+.header h1 { font-size:26px; font-weight:700; letter-spacing:1px; }
+.header .sub { font-size:12px; color:var(--sub); margin-top:4px; }
+.theme-btn { position:absolute; top:20px; right:20px; width:36px; height:36px; border-radius:50%; border:1px solid var(--border); background:var(--card); cursor:pointer; font-size:18px; display:flex; align-items:center; justify-content:center; transition:.2s; }
+.theme-btn:hover { transform:scale(1.1); }
+
+/* 搜索 */
+.search-wrap { position:relative; margin-bottom:16px; }
+.search-wrap span { position:absolute; left:14px; top:11px; font-size:15px; color:var(--sub); }
+.search-wrap input { width:100%; padding:11px 14px 11px 38px; border:1.5px solid var(--border); border-radius:12px; font-size:14px; background:var(--card); color:var(--text); outline:none; transition:.2s; }
+.search-wrap input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(88,86,214,0.12); }
+
+/* 添加表单 */
+.form-card { background:var(--card); border-radius:var(--radius); padding:16px; margin-bottom:14px; box-shadow:var(--shadow); border:1px solid var(--border); }
+.form-card .row { display:flex; gap:8px; }
+.form-card .row input[type=text] { flex:1; padding:10px 14px; border:1.5px solid var(--border); border-radius:10px; font-size:15px; background:var(--bg); color:var(--text); outline:none; transition:.2s; }
+.form-card .row input[type=text]:focus { border-color:var(--accent); }
+.form-card .row .add-btn { padding:10px 22px; background:var(--accent); color:#fff; border:none; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; white-space:nowrap; transition:.2s; letter-spacing:1px; }
+.form-card .row .add-btn:hover { opacity:.85; transform:translateY(-1px); }
+.form-card .opts { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+.form-card .opts select, .form-card .opts input { padding:7px 10px; border:1.5px solid var(--border); border-radius:8px; font-size:12px; background:var(--bg); color:var(--text); cursor:pointer; }
+.form-card .opts input[type=datetime-local] { color:var(--sub); min-width:150px; }
+
+/* 标签页 */
+.tabs { display:flex; gap:4px; margin-bottom:14px; background:var(--card); border-radius:12px; padding:4px; box-shadow:var(--shadow); }
+.tabs button { flex:1; padding:9px; border:none; border-radius:10px; background:transparent; color:var(--sub); cursor:pointer; font-size:13px; font-weight:500; transition:.2s; }
+.tabs button.active { background:var(--accent); color:#fff; font-weight:600; }
+
+/* 分类 */
+.cats { display:flex; gap:4px; margin-bottom:12px; flex-wrap:wrap; }
+.cats button { padding:4px 12px; border:1px solid var(--border); border-radius:20px; background:var(--card); color:var(--sub); cursor:pointer; font-size:11px; transition:.2s; }
+.cats button.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+/* 统计栏 */
+.stats { display:flex; gap:8px; align-items:center; padding:10px 14px; background:var(--card); border-radius:12px; margin-bottom:14px; font-size:12px; color:var(--sub); box-shadow:var(--shadow); flex-wrap:wrap; }
+.stats .pct-bar { flex:1; min-width:60px; height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+.stats .pct-bar div { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:3px; transition:width .5s; }
+
+/* 任务列表 */
+.task-list { display:flex; flex-direction:column; gap:8px; }
+.task-card { display:flex; align-items:center; gap:10px; padding:14px; background:var(--card); border-radius:12px; box-shadow:var(--shadow); border:1px solid var(--border); transition:all .2s; animation:in .25s ease; position:relative; overflow:hidden; }
+.task-card:hover { transform:translateY(-1px); box-shadow:0 4px 16px rgba(0,0,0,0.1); }
+.task-card.del { animation:out .2s ease forwards; }
+.task-card .circle { width:24px; height:24px; border:2.5px solid #c7c7cc; border-radius:50%; cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:transparent; transition:all .25s; }
+.task-card .circle:hover { border-color:var(--accent2); }
+.task-card .circle.done { background:var(--accent2); border-color:var(--accent2); color:#fff; animation:bounce .4s ease; }
+.task-card .middle { flex:1; min-width:0; }
+.task-card .tt { font-size:14px; font-weight:500; word-break:break-all; }
+.task-card .tt.done { text-decoration:line-through; color:var(--sub); }
+.task-card .info { display:flex; gap:6px; margin-top:5px; font-size:11px; color:var(--sub); flex-wrap:wrap; align-items:center; }
+.task-card .info .badge { padding:2px 8px; border-radius:12px; font-size:10px; font-weight:500; }
+.badge-work { background:#e8f0fe; color:#4a6fa5; }
+.badge-life { background:#fff0e6; color:#cc7a3d; }
+.badge-learn { background:#e6f9e8; color:#3d7a42; }
+.badge-health { background:#fce4ec; color:#b84d6e; }
+.badge-other { background:#f3e5f5; color:#7b4d8b; }
+.dark .badge-work { background:#1a2a3e; color:#7b9fd4; }
+.dark .badge-life { background:#2a1a0e; color:#d4905d; }
+.dark .badge-learn { background:#1a2e1c; color:#5d9a62; }
+.dark .badge-health { background:#2e1a24; color:#c46d8e; }
+.dark .badge-other { background:#2a1e2e; color:#956da7; }
+.task-card .actions { display:flex; gap:4px; opacity:0; transition:.2s; }
+.task-card:hover .actions { opacity:1; }
+.task-card .actions button { width:30px; height:30px; border:none; background:var(--bg); cursor:pointer; font-size:15px; border-radius:8px; display:flex; align-items:center; justify-content:center; transition:.15s; }
+.task-card .actions button:hover { background:#fee; transform:scale(1.1); }
+.prio { width:5px; height:36px; border-radius:3px; flex-shrink:0; }
+.prio-high { background:#ff3b30; }
+.prio-mid { background:#ff9500; }
+.prio-low { background:#34c759; }
+
+/* 空状态 */
+.empty { text-align:center; padding:60px 20px; color:var(--sub); }
+.empty .big { font-size:56px; margin-bottom:12px; opacity:.6; }
+.empty p { font-size:14px; line-height:1.6; }
+
+/* 底部按钮 */
+.footer { display:flex; gap:8px; justify-content:center; margin-top:20px; padding-bottom:20px; }
+.footer button { padding:8px 18px; border:1px solid var(--border); border-radius:20px; background:var(--card); color:var(--sub); cursor:pointer; font-size:12px; transition:.2s; }
+.footer button:hover { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+/* 动画 */
+@keyframes in { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
+@keyframes out { to { opacity:0; transform:translateX(60px); max-height:0; padding:0; margin:0; } }
+@keyframes bounce { 0%{transform:scale(1)} 50%{transform:scale(1.35)} 100%{transform:scale(1)} }
+.confetti { position:fixed; pointer-events:none; z-index:999; animation:fall .9s ease-out forwards; border-radius:3px; }
+@keyframes fall { 0%{opacity:1;transform:translateY(0) rotate(0)} 100%{opacity:0;transform:translateY(100px) rotate(720deg)} }
+.toast { position:fixed; top:20px; left:50%; transform:translateX(-50%); padding:14px 28px; border-radius:14px; z-index:1000; box-shadow:0 8px 30px rgba(0,0,0,0.2); animation:pop .4s ease; font-weight:600; font-size:15px; }
+@keyframes pop { 0%{transform:translateX(-50%) scale(0);opacity:0} 70%{transform:translateX(-50%) scale(1.08)} 100%{transform:translateX(-50%) scale(1);opacity:1} }
 </style>
 </head>
 <body>
+<button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="切换深色/浅色">🌙</button>
 <div class="container">
-  <header>
-    <h1>🚀 我的待办</h1>
-    <button id="themeBtn" onclick="toggleTheme()" title="切换主题">🌙</button>
-  </header>
-  <div class="search-bar">
-    <span class="icon">🔍</span>
-    <input id="searchInput" placeholder="搜索任务... (Ctrl+K)" oninput="loadTasks()">
+  <div class="header">
+    <h1>📋 我的待办</h1>
+    <div class="sub">有条不紊，高效每一天</div>
   </div>
-  <div class="add-form">
-    <div class="main-row">
-      <input id="titleInput" placeholder="✨ 添加新任务..." autofocus>
-      <button onclick="addTask()">➕ 添加</button>
+
+  <div class="search-wrap">
+    <span>🔍</span>
+    <input id="searchInput" placeholder="搜索任务..." oninput="loadTasks()">
+  </div>
+
+  <div class="form-card">
+    <div class="row">
+      <input id="titleInput" type="text" placeholder="写一条新任务..." autofocus>
+      <button class="add-btn" onclick="addTask()">添加</button>
     </div>
-    <div class="extra-row">
-      <select id="catSelect"><option value="">🏷️ 分类</option><option>工作</option><option>生活</option><option>学习</option><option>健康</option><option>其他</option></select>
-      <select id="priSelect"><option value="medium">🟡 中</option><option value="high">🔴 高</option><option value="low">🟢 低</option></select>
-      <input id="dueInput" type="datetime-local" title="截止日期">
-      <input id="reminderInput" type="datetime-local" title="提醒时间">
+    <div class="opts">
+      <select id="catSelect">
+        <option value="">📂 分类</option>
+        <option value="工作">💼 工作</option>
+        <option value="生活">🏠 生活</option>
+        <option value="学习">📚 学习</option>
+        <option value="健康">💪 健康</option>
+        <option value="其他">📌 其他</option>
+      </select>
+      <select id="priSelect">
+        <option value="medium">🟡 中优先级</option>
+        <option value="high">🔴 高优先级</option>
+        <option value="low">🟢 低优先级</option>
+      </select>
+      <input id="dueInput" type="datetime-local" placeholder="📅 截止日期">
+      <input id="reminderInput" type="datetime-local" placeholder="🔔 提醒时间">
     </div>
   </div>
+
   <div class="tabs">
     <button class="active" onclick="setFilter('all',this)">📊 全部</button>
     <button onclick="setFilter('active',this)">⏳ 进行中</button>
     <button onclick="setFilter('completed',this)">✅ 已完成</button>
   </div>
-  <div id="catFilters" class="cat-filters"></div>
-  <div class="stats-bar" id="statsBar"></div>
-  <ul id="taskList" class="task-list"></ul>
-  <div class="export-row">
-    <button onclick="exportData()">📥 导出 JSON</button>
-    <button onclick="document.getElementById('importFile').click()">📤 导入 JSON</button>
+
+  <div class="cats" id="cats"></div>
+  <div class="stats" id="stats"></div>
+  <div class="task-list" id="list"></div>
+
+  <div class="footer">
+    <button onclick="exportData()">📥 导出备份</button>
+    <button onclick="document.getElementById('importFile').click()">📤 导入备份</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)">
   </div>
 </div>
+
 <script>
-let currentFilter='all', currentCat='', tasks=[], theme='light';
-function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-function fmtTime(iso){ if(!iso) return ''; const d=new Date(iso); return d.toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
-function isOverdue(iso){ return iso && new Date(iso) < new Date(); }
+let filter='all', cat='', tasks=[], theme='light';
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmt(iso){ if(!iso) return ''; return new Date(iso).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
+function past(iso){ return iso && new Date(iso) < new Date(); }
+function catBadge(c){
+  const map={工作:'badge-work',生活:'badge-life',学习:'badge-learn',健康:'badge-health'};
+  return map[c]||'badge-other';
+}
 
 function toggleTheme(){
   theme=theme==='light'?'dark':'light';
@@ -129,122 +182,122 @@ function toggleTheme(){
   document.getElementById('themeBtn').textContent=theme==='dark'?'☀️':'🌙';
   fetch('/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({theme})});
 }
-function applyTheme(t){ theme=t; document.body.classList.toggle('dark',theme==='dark'); document.getElementById('themeBtn').textContent=theme==='dark'?'☀️':'🌙'; }
+function setTheme(t){ theme=t; document.body.classList.toggle('dark',theme==='dark'); document.getElementById('themeBtn').textContent=theme==='dark'?'☀️':'🌙'; }
 
 async function loadTasks(){
-  const search=document.getElementById('searchInput').value;
-  let url=`/tasks?status=${currentFilter}`;
-  if(currentCat) url+=`&category=${encodeURIComponent(currentCat)}`;
-  if(search) url+=`&search=${encodeURIComponent(search)}`;
-  const r=await fetch(url); tasks=await r.json();
-  renderTasks(); renderStats(); renderCats();
+  try{
+    const q=document.getElementById('searchInput').value;
+    let u=`/tasks?status=${filter}`;
+    if(cat) u+=`&category=${encodeURIComponent(cat)}`;
+    if(q) u+=`&search=${encodeURIComponent(q)}`;
+    const r=await fetch(u); tasks=await r.json();
+    render(); renderStats(); renderCats();
+  }catch(e){ console.error(e); }
 }
-function renderTasks(){
-  const list=document.getElementById('taskList');
-  if(!tasks.length){ list.innerHTML='<div class="empty-state"><div class="icon">🏝️</div><div>暂无任务，享受自由时光~</div></div>'; return; }
-  list.innerHTML=tasks.map(t=>`
-    <li class="task-item" draggable="true" data-id="${t.id}" ondragstart="drag(event)" ondragover="dragover(event)" ondrop="drop(event)">
-      <div class="check ${t.completed?'done':''}" onclick="toggle('${t.id}','${t.completed}')">✓</div>
-      <div class="priority-dot p-${t.priority||'medium'}"></div>
-      <div class="content">
-        <div class="title-row">
-          <span class="title-text ${t.completed?'done':''}">${escapeHtml(t.title)}</span>
-        </div>
-        <div class="meta">
-          ${t.category?`<span class="tag">🏷️ ${escapeHtml(t.category)}</span>`:''}
-          ${t.due_date?`<span class="due ${isOverdue(t.due_date)&&!t.completed?'overdue':''}">📅 ${fmtTime(t.due_date)}${isOverdue(t.due_date)&&!t.completed?' ⚠️':''}</span>`:''}
-          ${t.reminder_at?`<span>🔔 ${fmtTime(t.reminder_at)}</span>`:''}
-          ${t.note?`<span>📝 ${escapeHtml(t.note.substring(0,30))}</span>`:''}
-          ${t.link?`<span>🔗 <a href="${escapeHtml(t.link)}" target="_blank">链接</a></span>`:''}
+function render(){
+  const l=document.getElementById('list');
+  if(!tasks.length){ l.innerHTML='<div class="empty"><div class="big">🏝️</div><p>暂无任务</p><p style="font-size:12px;margin-top:4px">享受自由时光，或是添加一条新任务吧</p></div>'; return; }
+  l.innerHTML=tasks.map(t=>`
+    <div class="task-card" draggable="true" data-id="${t.id}" ondragstart="drag(event)" ondragover="dragover(event)" ondrop="drop(event)">
+      <div class="prio prio-${t.priority==='high'?'high':t.priority==='low'?'low':'mid'}"></div>
+      <div class="circle ${t.completed?'done':''}" onclick="toggle('${t.id}','${t.completed}')">✓</div>
+      <div class="middle">
+        <div class="tt ${t.completed?'done':''}">${esc(t.title)}</div>
+        <div class="info">
+          ${t.category?`<span class="badge ${catBadge(t.category)}">📂 ${esc(t.category)}</span>`:''}
+          ${t.due_date?`<span style="color:${past(t.due_date)&&!t.completed?'#ff3b30':'var(--sub)'}">📅 ${fmt(t.due_date)}${past(t.due_date)&&!t.completed?' 已超期':''}</span>`:''}
+          ${t.reminder_at?`<span>🔔 ${fmt(t.reminder_at)}</span>`:''}
+          ${t.note?`<span>📝 ${esc(t.note.substring(0,20))}${t.note.length>20?'…':''}</span>`:''}
         </div>
       </div>
       <div class="actions">
         <button onclick="del('${t.id}')" title="删除">🗑️</button>
       </div>
-    </li>
+    </div>
   `).join('');
 }
 async function renderCats(){
   const cats=new Set(tasks.map(t=>t.category).filter(Boolean));
-  const allCats=[...new Set(['工作','生活','学习','健康','其他',...cats])];
-  const div=document.getElementById('catFilters');
-  div.innerHTML=allCats.map(c=>`<button class="${c===currentCat?'active':''}" onclick="setCat('${c}',this)">📁 ${c}</button>`).join('');
-  if(currentCat) div.innerHTML='<button onclick="setCat('',this)">📁 全部</button>'+div.innerHTML;
+  const all=['💼 工作','🏠 生活','📚 学习','💪 健康','📌 其他'];
+  const div=document.getElementById('cats');
+  let h=cat?`<button onclick="setCat('',this)">📂 全部</button>`:'';
+  h+=all.map(c=>`<button class="${c===cat?'active':''}" onclick="setCat('${c}',this)">${c}</button>`).join('');
+  div.innerHTML=h;
 }
 async function renderStats(){
-  const all=await(await fetch('/tasks?status=all')).json();
-  const completed=all.filter(t=>t.completed).length;
-  const total=all.length;
-  const pct=total?Math.round(completed/total*100):0;
-  const r=await fetch('/settings'); const s=await r.json();
-  const xp=parseInt(s.xp||0),level=Math.floor(xp/100)+1,streak=s.streak||'0';
-  const goal=parseInt(s.daily_goal||3);
-  const today=all.filter(t=>t.completed && new Date(t.completed_at).toDateString()===new Date().toDateString()).length;
-  document.getElementById('statsBar').innerHTML=`
-    <div class="stat">⭐ ${xp} XP</div><div class="stat">🏅 Lv.${level}</div><div class="stat">🔥 ${streak}天</div>
-    <div class="stat">今日 ${today}/${goal}</div>
-    <div class="progress"><div style="width:${Math.min(today/goal*100,100)}%"></div></div>
-    <div class="stat">${pct}% 完成</div>
-  `;
+  try{
+    const r=await fetch('/tasks?status=all'); const all=await r.json();
+    const done=all.filter(t=>t.completed).length;
+    const pct=all.length?Math.round(done/all.length*100):0;
+    const sr=await fetch('/settings'); const s=await sr.json();
+    const xp=parseInt(s.xp||0),lv=Math.floor(xp/100)+1,streak=s.streak||'0';
+    const goal=parseInt(s.daily_goal||3);
+    const today=all.filter(t=>t.completed&&new Date(t.completed_at).toDateString()===new Date().toDateString()).length;
+    document.getElementById('stats').innerHTML=`
+      <span>⭐ ${xp} 经验</span><span>🏅 Lv.${lv}</span><span>🔥 ${streak} 天</span>
+      <span>🎯 ${today}/${goal}</span>
+      <div class="pct-bar"><div style="width:${Math.min(today/goal*100,100)}%"></div></div>
+      <span>${pct}%</span>
+    `;
+  }catch(e){}
 }
 async function addTask(){
-  const title=document.getElementById('titleInput').value.trim();
-  if(!title) return;
+  const inp=document.getElementById('titleInput');
+  const title=inp.value.trim();
+  if(!title){ inp.focus(); return; }
   const body={title,category:document.getElementById('catSelect').value,priority:document.getElementById('priSelect').value};
-  const due=document.getElementById('dueInput').value; if(due) body.due_date=new Date(due).toISOString();
-  const rem=document.getElementById('reminderInput').value; if(rem) body.reminder_at=new Date(rem).toISOString();
-  await fetch('/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  document.getElementById('titleInput').value='';
-  document.getElementById('dueInput').value=''; document.getElementById('reminderInput').value='';
-  loadTasks();
+  const d=document.getElementById('dueInput').value; if(d) body.due_date=new Date(d).toISOString();
+  const r=document.getElementById('reminderInput').value; if(r) body.reminder_at=new Date(r).toISOString();
+  try{
+    const res=await fetch('/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!res.ok){ const e=await res.json(); showToast('❌ '+(e.error||'添加失败')); return; }
+    inp.value=''; document.getElementById('dueInput').value=''; document.getElementById('reminderInput').value='';
+    await loadTasks();
+  }catch(e){ showToast('❌ 网络错误，请检查服务是否启动'); }
 }
 async function toggle(id,completed){
-  const action=completed==='true'?'undo':'complete';
-  const r=await fetch(`/tasks/${id}/${action}`,{method:'PATCH'});
-  if(!completed || completed==='false') spawnConfetti();
-  const data=await r.json();
-  if(data.new_achievements&&data.new_achievements.length) showAchievement(data.new_achievements);
+  const act=completed==='true'?'undo':'complete';
+  await fetch(`/tasks/${id}/${act}`,{method:'PATCH'});
+  if(!completed||completed==='false') spawnConfetti();
   loadTasks();
 }
 async function del(id){
   const el=document.querySelector(`[data-id="${id}"]`);
-  if(el) el.classList.add('removing');
-  setTimeout(async()=>{ await fetch(`/tasks/${id}`,{method:'DELETE'}); loadTasks(); },250);
+  if(el){ el.classList.add('del'); }
+  setTimeout(async()=>{ await fetch(`/tasks/${id}`,{method:'DELETE'}); loadTasks(); },200);
 }
-function setFilter(f,btn){ currentFilter=f; document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); loadTasks(); }
-function setCat(c,btn){ currentCat=(btn.classList.contains('active')&&c===currentCat)?'':c; loadTasks(); }
+function setFilter(f,btn){ filter=f; document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); loadTasks(); }
+function setCat(c,btn){ cat=(btn.classList.contains('active')&&c===cat)?'':c; loadTasks(); }
 
-function showAchievement(list){ const d=document.createElement('div'); d.className='achievement-popup'; d.innerHTML=`🎉 解锁成就！<br><b>${list.join(', ')}</b>`; document.body.appendChild(d); setTimeout(()=>d.remove(),3000); }
+function showToast(msg){ const d=document.createElement('div'); d.className='toast'; d.style.background=getComputedStyle(document.body).getPropertyValue('--card'); d.style.color=getComputedStyle(document.body).getPropertyValue('--text'); d.textContent=msg; document.body.appendChild(d); setTimeout(()=>d.remove(),2500); }
 function spawnConfetti(){
-  const colors=['#e74c3c','#e67e22','#f1c40f','#2ecc71','#3498db','#9b59b6'];
-  for(let i=0;i<20;i++){
+  const colors=['#ff3b30','#ff9500','#ffcc00','#34c759','#5856d6','#af52de'];
+  for(let i=0;i<25;i++){
     const el=document.createElement('div'); el.className='confetti';
-    el.style.left=Math.random()*100+'%'; el.style.top=Math.random()*40+'%';
-    el.style.width=el.style.height=(6+Math.random()*8)+'px';
+    el.style.left=Math.random()*100+'%'; el.style.top=Math.random()*50+'%';
+    el.style.width=el.style.height=(5+Math.random()*10)+'px';
     el.style.background=colors[Math.floor(Math.random()*colors.length)];
-    el.style.borderRadius=Math.random()>.5?'50%':'2px';
-    el.style.animationDelay=Math.random()*0.3+'s';
-    document.body.appendChild(el); setTimeout(()=>el.remove(),1000);
+    el.style.animationDelay=Math.random()*0.4+'s';
+    document.body.appendChild(el); setTimeout(()=>el.remove(),1200);
   }
 }
 
-let dragId=null;
-function drag(e){ dragId=e.target.closest('.task-item').dataset.id; }
+let dragging=null;
+function drag(e){ dragging=e.target.closest('.task-card').dataset.id; }
 function dragover(e){ e.preventDefault(); }
 async function drop(e){
   e.preventDefault();
-  const target=e.target.closest('.task-item');
-  if(!target||target.dataset.id===dragId) return;
-  const targetIdx=tasks.findIndex(t=>t.id===target.dataset.id);
-  await fetch(`/tasks/${dragId}/sort`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({sort_order:targetIdx})});
+  const target=e.target.closest('.task-card');
+  if(!target||target.dataset.id===dragging) return;
+  const idx=tasks.findIndex(t=>t.id===target.dataset.id);
+  await fetch(`/tasks/${dragging}/sort`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({sort_order:idx})});
   loadTasks();
 }
 
-async function exportData(){ const r=await fetch('/export'); const blob=await r.blob(); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='todos-export.json'; a.click(); }
-async function importData(input){ const fd=new FormData(); fd.append('file',input.files[0]); await fetch('/import',{method:'POST',body:fd}); input.value=''; loadTasks(); }
+async function exportData(){ const r=await fetch('/export'); const blob=await r.blob(); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='备份_待办事项.json'; a.click(); }
+async function importData(input){ const fd=new FormData(); fd.append('file',input.files[0]); await fetch('/import',{method:'POST',body:fd}); input.value=''; loadTasks(); showToast('✅ 导入完成'); }
 
 document.getElementById('titleInput').addEventListener('keydown',e=>{ if(e.key==='Enter') addTask(); });
-document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key==='k'){ e.preventDefault(); document.getElementById('searchInput').focus(); } });
 if('Notification' in window && Notification.permission==='default') Notification.requestPermission();
 setInterval(async()=>{
   if(Notification.permission!=='granted') return;
@@ -253,7 +306,7 @@ setInterval(async()=>{
   }catch(e){}
 },30000);
 
-(async()=>{ try{ const r=await fetch('/settings'); const s=await r.json(); if(s.theme) applyTheme(s.theme); }catch(e){} loadTasks(); })();
+(async()=>{ try{ const r=await fetch('/settings'); const s=await r.json(); if(s.theme) setTheme(s.theme); }catch(e){} loadTasks(); })();
 </script>
 </body>
 </html>

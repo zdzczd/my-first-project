@@ -53,7 +53,7 @@ def main():
     edge = next((p for p in edge_paths if os.path.exists(p)), None)
 
     if edge:
-        subprocess.Popen([edge, f"--app={url}", "--window-size=500,760"])
+        subprocess.Popen([edge, f"--app={url}", "--window-size=520,800"])
     else:
         import webbrowser
         webbrowser.open(url)
