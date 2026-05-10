@@ -7,10 +7,12 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Query, Request, UploadFile
 from fastapi.openapi.docs import get_swagger_ui_html
-from fastapi.responses import JSONResponse, HTMLResponse, StreamingResponse
+from fastapi.responses import JSONResponse, HTMLResponse, StreamingResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, field_validator
 
 from database import get_db, init_db
+from rewards import add_xp, check_streak, check_achievements
 
 
 @asynccontextmanager
@@ -171,7 +173,16 @@ def complete_task(task_id: str):
     db.commit()
     row = db.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()
     db.close()
-    return _task_row(row)
+    xp = 10
+    if row["due_date"]: xp += 5
+    if row["reminder_at"]: xp += 5
+    add_xp(xp)
+    check_streak()
+    new_achievements = check_achievements()
+    result = _task_row(row)
+    result["xp_gained"] = xp
+    result["new_achievements"] = new_achievements
+    return result
 
 
 @app.patch("/tasks/{task_id}/undo")
@@ -257,3 +268,11 @@ async def chinese_swagger():
     body_str = html.body.decode() if isinstance(html.body, bytes) else html.body
     body_str = body_str.replace("</body>", CHINESE_SWAGGER_JS + "</body>")
     return HTMLResponse(content=body_str)
+
+
+@app.get("/", include_in_schema=False)
+async def root():
+    return RedirectResponse(url="/static/index.html")
+
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
