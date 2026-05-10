@@ -1,8 +1,20 @@
 import sqlite3
 import os
+import sys
 from datetime import date
 
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "todos.db")
+
+def _data_dir() -> str:
+    if getattr(sys, 'frozen', False):
+        base = os.getenv("APPDATA", os.path.expanduser("~"))
+        d = os.path.join(base, "todo-app")
+    else:
+        d = os.path.dirname(os.path.abspath(__file__))
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+DB_PATH = os.path.join(_data_dir(), "todos.db")
 
 
 def get_db() -> sqlite3.Connection:

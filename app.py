@@ -1,3 +1,5 @@
+import os
+import sys
 import uuid
 import json as _json
 from datetime import datetime, timezone
@@ -275,4 +277,8 @@ async def root():
     return RedirectResponse(url="/static/index.html")
 
 
-app.mount("/static", StaticFiles(directory="static"), name="static")
+if getattr(sys, 'frozen', False):
+    static_dir = os.path.join(sys._MEIPASS, "static")
+else:
+    static_dir = "static"
+app.mount("/static", StaticFiles(directory=static_dir), name="static")
