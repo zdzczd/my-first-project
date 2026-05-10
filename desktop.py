@@ -13,7 +13,8 @@ PORT = 18000
 
 def start_server():
     init_db()
-    config = uvicorn.Config(app, host="127.0.0.1", port=PORT, log_level="warning")
+    config = uvicorn.Config(app, host="127.0.0.1", port=PORT, log_level="warning", access_log=False)
+    config.log_config = None
     server = uvicorn.Server(config)
     server.run()
 
